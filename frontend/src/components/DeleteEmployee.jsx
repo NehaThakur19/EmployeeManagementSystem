@@ -1,23 +1,46 @@
 import { useNavigate, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
 
-function DeleteEmployee({ employees, setEmployees }) {
+
+function DeleteEmployee() {
     const navigate = useNavigate();
     const { id } = useParams();
+    const [employee, setEmployee] = useState(null);
 
-    const employee = employees.find(
-        (employee) => employee.id === Number(id)
-    );
 
-    const handleDelete = () => {
-        setEmployees((prevEmployees) =>
-            prevEmployees.filter(
-                (employee) => employee.id !== Number(id)
-            )
-        );
+    useEffect(() => {
+        fetch(`http://localhost:5000/api/employees/${id}`)
+            .then((response) => response.json())
+            .then((data) => {
+                setEmployee(data);
+            })
+            .catch((error) => {
+                console.error("Error fetching employee:", error);
+            });
+    }, [id]);
 
-        navigate("/");
+    const handleDelete = async () => {
+        try {
+            const response = await fetch(
+                `http://localhost:5000/api/employees/${id}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Failed to delete employee");
+            }
+
+            console.log(data);
+            navigate("/");
+        } catch (error) {
+            console.error("Error deleting employee:", error);
+            alert(error.message);
+        }
     };
-
     return (
         <div>
             <h2>Delete Employee</h2>
